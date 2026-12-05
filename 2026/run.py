@@ -1,5 +1,6 @@
 import argparse
 import os
+import subprocess
 
 TEMPLATE = '''def part1():
     with open("input{day}.txt", "r") as f:
@@ -43,6 +44,8 @@ def main():
 
     if created:
         print(f"Created: {', '.join(created)}")
+        subprocess.run(["git", "add"] + created)
+        print(f"Added to git: {', '.join(created)}")
     else:
         print("Nothing to create.")
 

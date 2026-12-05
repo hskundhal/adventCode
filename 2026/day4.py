@@ -114,7 +114,7 @@ def part2():
         if valid:
             result+=le
             break
-    print (result)
+    print (resul)
 print("--- Part 1 ---")
 part1()
 
