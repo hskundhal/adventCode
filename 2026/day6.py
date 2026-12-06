@@ -1,5 +1,5 @@
 from networkx import draw_networkx
-
+from collections import deque
 
 def part1():
     # There's just one problem: the lighting system is currently all tangled up, and the Elves are having trouble untangling it. Fortunately, it comes with an instruction manual (your puzzle input) which describes which lights are connected to which other lights.
@@ -50,17 +50,17 @@ def part1():
             else:
                 network[i] = {main}
 
-    max = 0
-    corner = dict()
+
+    corners = dict()
     edges = dict()
     for main,rest in network.items():
         if len(rest) > 4:
             print("found edges more than 4", main, rest)
             break
         elif len(rest) == 2:
-            print("corner",min,rest)
-            corner[main] =rest
-            print (main, len(rest), max,rest)
+            # print("corner",main,rest)
+            corners[main] =rest
+            # print (main, len(rest), max,rest)
         elif len(rest) == 3:
             edges[main] = rest
         elif len(rest) <= 1:
@@ -69,6 +69,31 @@ def part1():
             continue
         else:
             print("unknown", main, rest)
+    # print (corners)
+    distances = {node: [] for node in network }
+    for corner in corners:
+        queue = deque([corner])
+        distance = {corner: 0}
+        while queue:
+            cur = queue.popleft()
+            for nxt in network[cur]:
+                if nxt not in distance:
+                    distance[nxt] = int(distance[cur])+1
+                    queue.append(nxt)
+        for n,d in distance.items():
+            distances[n].append(d)
+
+    for n,d in distances.items():
+        mind = min(d)
+        maxd = max(d)
+        if mind == maxd:
+            print ( n,d)
+
+
+
+
+
+
 
     return network
 
