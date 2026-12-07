@@ -68,14 +68,14 @@ def processInst(inst,mydict):
         return int(x3),int(y3)
 
 def getLocation(inst,mydict):
-    if len(inst) == 1:
+    
+    if ',' in inst:
+        x,y = inst.split(',')
+        return(int(x.strip()),int(y.strip()))
+    else:
         # print(mydict.get(inst))
         x = processInst(mydict.get(inst),mydict)
         return x
-    elif ',' in inst:
-        x,y = inst.split(',')
-        return(int(x.strip()),int(y.strip()))
-
 def part2():
     with open("input7.txt", "r") as f:
         lines = f.readlines()
