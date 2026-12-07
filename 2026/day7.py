@@ -1,4 +1,6 @@
+from collections import deque
 def part1():
+
     # Fortunately, there is an emergency backup shovel nearby, which can be found by following the very convenient emergency backup shovel location instructions (your puzzle input) that one of the Elves keeps taped to the inside of his hat at all times.
     # 
     # The location instructions describe a set of 2D locations, each named by a unique sequence of capital letters. The locations are described in the following ways:
@@ -32,14 +34,47 @@ def part1():
         lines = f.readlines()
     mydict = {}
     for i,line in enumerate(lines):
-        line = line.strip()
-        print(i,line)
-        
-        shovel,rest = line.split('is')
+        shovel,rest = line.strip().split('is')
         mydict[shovel.strip()]=rest.strip()
-    print (mydict)
+    # print (mydict)
     
+    queue = deque([mydict.get('SHOVEL')] )  
+    while queue:
+        inst = queue.popleft()
+        location = processInst(inst,mydict)
+    print (location)
+    
+def processInst(inst,mydict):
+    
+    if inst.startswith('between'):
+        inst1,inst2 = inst.strip('between').split('and')
+        x1,y1 = getLocation(inst1.strip(),mydict)
+        x2,y2 = getLocation(inst2.strip(),mydict)
+       
+        m1,m2 = (x1+x2)/2,(y1+y2)/2
+        return m1,m2
         
+    if inst.startswith('at'):
+        inst1, inst2 = inst.strip('at').split(',')
+        inst1,inst2 = int(inst1.strip()),int(inst2.strip())
+        return inst1,inst2
+    if 'from' in inst:
+        inst1, inst2 = inst.split('from')
+        
+        x1,y1 =getLocation(inst1.strip(),mydict)
+        x2,y2 =getLocation(inst2.strip(),mydict)
+        x3,y3 = x1+x2,y1+y2
+        
+        return int(x3),int(y3)
+
+def getLocation(inst,mydict):
+    if len(inst) == 1:
+        # print(mydict.get(inst))
+        x = processInst(mydict.get(inst),mydict)
+        return x
+    elif ',' in inst:
+        x,y = inst.split(',')
+        return(int(x.strip()),int(y.strip()))
 
 def part2():
     with open("input7.txt", "r") as f:
