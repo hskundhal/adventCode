@@ -1,4 +1,5 @@
 from collections import deque
+import re
 def part1():
 
     # Fortunately, there is an emergency backup shovel nearby, which can be found by following the very convenient emergency backup shovel location instructions (your puzzle input) that one of the Elves keeps taped to the inside of his hat at all times.
@@ -33,49 +34,95 @@ def part1():
     with open("input7.txt", "r") as f:
         lines = f.readlines()
     mydict = {}
+    dictcords = {}
     for i,line in enumerate(lines):
         shovel,rest = line.strip().split('is')
-        mydict[shovel.strip()]=rest.strip()
+        if shovel.strip() in mydict:
+            mydict[shovel.strip()].append(rest.strip())
+        mydict[shovel.strip()] = [rest.strip()]
     # print (mydict)
-    
-    queue = deque([mydict.get('SHOVEL')] )  
+    word = 'SHOVEL'
+    queue = deque([mydict.get(word)]) 
     while queue:
         inst = queue.popleft()
-        location = processInst(inst,mydict)
+        location = processInst(inst, mydict, word, dictcords)
     print (location)
     
-def processInst(inst,mydict):
     
-    if inst.startswith('between'):
-        inst1,inst2 = inst.strip('between').split('and')
-        x1,y1 = getLocation(inst1.strip(),mydict)
-        x2,y2 = getLocation(inst2.strip(),mydict)
-       
-        m1,m2 = (x1+x2)/2,(y1+y2)/2
-        return m1,m2
-        
-    if inst.startswith('at'):
-        inst1, inst2 = inst.strip('at').split(',')
-        inst1,inst2 = int(inst1.strip()),int(inst2.strip())
-        return inst1,inst2
-    if 'from' in inst:
-        inst1, inst2 = inst.split('from')
-        
-        x1,y1 =getLocation(inst1.strip(),mydict)
-        x2,y2 =getLocation(inst2.strip(),mydict)
-        x3,y3 = x1+x2,y1+y2
-        
-        return int(x3),int(y3)
+def processInst(inst,mydict,word,cords):
+    for inst in inst:
+        if inst.startswith('between'):
+            inst1,inst2 = inst.strip('between').split('and')
+            g = getLocation(inst1.strip(),mydict,word,cords)
+            
+            z = getLocation(inst2.strip(),mydict,word,cords)
+            if z is not None and g is not None:
+                x1,y1 =g
+                x2,y2 = z
+                m1,m2 = (x1+x2)/2,(y1+y2)/2
+                cords[word] = [m1, m2]
+                return m1,m2
+            
+        if inst.startswith('at'):
+            inst1, inst2 = inst.strip('at').split(',')
+            inst1,inst2 = int(inst1.strip()),int(inst2.strip())
+            cords[word] = [inst1, inst2]
+            return inst1,inst2
+        if 'from' in inst:
+            inst1, inst2 = inst.split('from')
+            
+            g =getLocation(inst1.strip(),mydict,word,cords)
+            z =getLocation(inst2.strip(),mydict,word,cords)
+            if z is not None and g is not None:
+                x1,y1 =g
+                x2,y2 = z
+                x3,y3 = x1+x2,y1+y2
+                cords[word] = [x3, y3]
+                return int(x3),int(y3)
 
-def getLocation(inst,mydict):
+def getLocation(inst,mydict,word,cords):
     
     if ',' in inst:
         x,y = inst.split(',')
         return(int(x.strip()),int(y.strip()))
     else:
-        # print(mydict.get(inst))
-        x = processInst(mydict.get(inst),mydict)
-        return x
+        if mydict.get(inst):
+            if inst in cords:
+                return cords[inst]
+            x = processInst(mydict.get(inst),mydict,inst,cords)
+            return x
+        else:
+            for mj,item in list(mydict.items()):
+                for items in item:
+                    if inst in items and mj != word: #from TBC
+                        # print(f"Found {inst} in: {mj} -> {items}")
+                        mj = mj.strip(' ')
+                        if 'from' in items:
+                            z,k = items.split(' from ')
+                            x,y = z.split(',')
+                            mydict[inst]=[f'{-int(x)},{-int(y)} from {mj}' ]
+                            # print(mydict.get(inst),"sdfsf")
+                            break
+                        # print(mj, "**",len(mj))
+                        # for k2,item2 in mydict.items():
+                        #     for items2 in item2:
+                        #         # print(f"Searching for '{mj}' in dict values...")
+                        #        
+                        #         if re.search(rf'\b{mj}\b',items2 ):
+                        #             # print(f"  Match: {k2} -> {items2}")
+                        #             # print(k2)
+                        #             x2 = getLocation(k2,mydict,k2,cords)
+                        #             if x2 is not None:
+                        #                 return x2
+                                    
+                                
+def reverseProcess(x2,k2,k):
+    # print(x2)
+    return x2
+    
+    
+    
+    
 def part2():
     # The Elves excitedly locate the shovel under a pile of excellent metamorphic rocks! Unfortunately, there's another problem.
     # 
@@ -86,13 +133,27 @@ def part2():
     # Check your location instructions again. What are the coordinates of the X?
     with open("input7.txt", "r") as f:
         lines = f.readlines()
-    for line in lines:
-        line = line.strip()
-        print(line)
+    mydict = {}
+    dictcords = {}
+    for i, line in enumerate(lines):
+        shovel, rest = line.strip().split('is')
+        if shovel.strip() in mydict:
+            mydict[shovel.strip()].append(rest.strip())
+        else:
+            mydict[shovel.strip()] = [rest.strip()]
+    # print (mydict['WG'])
+    word = 'X'
+    queue = deque([mydict.get(word)])
+    while queue:
+        inst = queue.popleft()
+        location = processInst(inst, mydict,word,dictcords)
+    # print(dictcords)
+    print (dictcords[word])
+    print(location)
 
 
 print("--- Part 1 ---")
 part1()
 
-# print("\n--- Part 2 ---")
-# part2()
+print("\n--- Part 2 ---")
+part2()
