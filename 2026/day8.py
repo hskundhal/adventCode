@@ -83,33 +83,59 @@ def part1():
     mydict = {}
     for line in lines:
         line = line.strip().split(':')
-        print(line)
+        # print(line) hnnrsmtrnbhrpsmh
         mydict[line[0]]=line[1]
-    seed = mydict.get('Seed')
+    seed = mydict.get('Seed').strip()
     
     fulllength = int(mydict.get('Password start').strip())+ int(mydict.get('Password length').strip())
     print (fulllength)
     password = seed
-    i = 0
+    i = -1
     while len(password) < fulllength:
         i += 1
-        password += password[i:i+i][::-1]
+        password += password[i:i+i+1][::-1]
         print (i,password)
         
-    print(password[int(mydict.get('Password start').strip()):fulllength])
+    print(password[int(mydict.get('Password start').strip())-1:fulllength-1])
         
         
 
 def part2():
+    # --- Part Two ---
+    # The pass facility warden says the pass password word does not pass. The Elves look worried for a moment, but then realize they forgot to tell you about a recent change to the security protocol:
+    # 
+    # You need to add 100000000000000 to the "Password start" value.
+    # 
+    # So, using the same example as before:
+    # 
+    # Seed: abcde
+    # Password start: 60
+    # Password length: 8
+    # The actual password start value you would need to use in this example is 100000000000060. After running the string extension algorithm a bit longer, you can find the correct password in the extended string by looking at the 8 letters starting with the 100000000000060th letter: edebcaac.
+    # 
+    # Add 100000000000000 to your password start. What is the new password?
     with open("input8.txt", "r") as f:
         lines = f.readlines()
+    mydict = {}
     for line in lines:
-        line = line.strip()
-        print(line)
-
+        line = line.strip().split(':')
+        mydict[line[0]] = line[1]
+    seed = mydict.get('Seed').strip()
+    fulllength = int(mydict.get('Password start').strip()) + int(mydict.get('Password length').strip())+100000000000000
+    print (fulllength)
+    # 100,000,000,000,000
+    password = seed
+    
+    i = -1
+    while len(password) < fulllength:
+        i += 1
+        password += password[i:i + i+1][::-1]
+        print (i)
+    
+    print(password[int(mydict.get('Password start').strip())+100000000000000-1:fulllength-1])
 
 print("--- Part 1 ---")
 part1()
 
-# print("\n--- Part 2 ---")
-# part2()
+print("\n--- Part 2 ---")
+part2()
