@@ -130,7 +130,7 @@ def part2():
     for line in lines:
         line = line.strip()
         print(line)
-
+ 
 
 print("--- Part 1 ---")
 part1()
