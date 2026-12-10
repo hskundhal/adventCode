@@ -1,3 +1,4 @@
+from math import isqrt
 def part1():
     # This mountain pass is the only entrance to a large underground neutrino collector, and so the Elves made sure to put a dedicated train station here for easy neutrino transportation.
     # 
@@ -121,21 +122,32 @@ def part2():
         line = line.strip().split(':')
         mydict[line[0]] = line[1]
     seed = mydict.get('Seed').strip()
-    fulllength = int(mydict.get('Password start').strip()) + int(mydict.get('Password length').strip())+100000000000000
-    print (fulllength)
-    # 100,000,000,000,000
-    password = seed
+    start = int(mydict.get('Password start').strip())+100000000000000
+    length= int(mydict.get('Password length').strip())
+    print (start)
+    # 100,000,000,001,383 
+    password = ''
+    # step that produced it
+    # n*(n+1)/2 + len(seed) = start
+    # 4*n**2+4n +4= start*8 +4 (2n+1)**2 = start*8 +1  n = (sqrt(start*8 +1 )-1)//2
+#     whats step before start position
+    source=start-1
+    for i in range(length):
+        source=start-1+i
+        while source >= len(seed):
+            n =  (isqrt((source-len(seed))*8 +1 )-1)//2
+            # print (n)
+            offset = source - n*(n+1)//2 -len(seed)
+        #   n+1 step will use chars n,n+1...2n-1,2n   n+1 letters
+        # rev 2n,2n-1...n+1,n
+            source = (2*n) - offset
+        print(seed[source])
+        password+=seed[source]
+    print(password)
     
-    i = -1
-    while len(password) < fulllength:
-        i += 1
-        password += password[i:i + i+1][::-1]
-        print (i)
-    
-    print(password[int(mydict.get('Password start').strip())+100000000000000-1:fulllength-1])
 
 print("--- Part 1 ---")
-part1()
+# part1()
 
 print("\n--- Part 2 ---")
 part2()
