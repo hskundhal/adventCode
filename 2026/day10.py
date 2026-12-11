@@ -53,7 +53,7 @@ def part1():
     # Due to issues with signal interference, the Elves need to know what you get if you multiply together the minimum instructions required for each region. In this example, this product is 28 * 36 * 48 = 48384.
     # 
     # For each region, determine the minimum number of instructions required to move every robot in that region into its own shelter. What do you get if you multiply these values together?
-    with open("input9.txt", "r") as f:
+    with open("input10.txt", "r") as f:
         lines = f.readlines()
     inputs = [[]]
     inputs.append([])
@@ -343,7 +343,7 @@ def part2():
     # In the third region of the example, the fewest instructions required to place all three robots in shelters is 34; one way to do this is by broadcasting the instruction sequence RRRLDLLDDDDRRDDRRRRUULLLUURRRRDDDD.
     # 
     # Using broadcast mode, for each region, determine the minimum number of instructions required to move every robot in that region into its own shelter. What do you get if you multiply these values together?
-    with open("input9.txt", "r") as f:
+    with open("input10.txt", "r") as f:
         lines = f.readlines()
     i = 0
     regions = []
